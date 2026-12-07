@@ -13,15 +13,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mars_nailah.AuthActivity
-import com.example.mars_nailah.Home.pertemuan_10.TenthActivity
 import com.example.mars_nailah.Home.pertemuan_2.SecondActivity
 import com.example.mars_nailah.Home.pertemuan_3.ThirdActivity
 import com.example.mars_nailah.Home.pertemuan_4.FourthActivity
 import com.example.mars_nailah.Home.pertemuan_5.FifthActivity
 import com.example.mars_nailah.Home.pertemuan_6.SixthActivity
 import com.example.mars_nailah.Home.pertemuan_9.NinthActivity
+import com.example.mars_nailah.Home.pertemuan_10.TenthActivity
+import com.example.mars_nailah.Home.pertemuan_13.ThirteenthActivity
 import com.example.mars_nailah.Home.photo.PhotoAdapter
 import com.example.mars_nailah.data.api.CatFactApiClient
 import com.example.mars_nailah.data.api.PhotoApiClient
@@ -45,7 +45,7 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Mengatur Toolbar
+        // Toolbar
         (requireActivity() as? AppCompatActivity)?.apply {
             setSupportActionBar(binding.toolbar)
             supportActionBar?.apply {
@@ -56,16 +56,12 @@ class HomeFragment : Fragment() {
 
         // Pertemuan 2
         binding.btnToSecond.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), SecondActivity::class.java)
-            )
+            startActivity(Intent(requireContext(), SecondActivity::class.java))
         }
 
         // Pertemuan 3
         binding.btnToThird.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), ThirdActivity::class.java)
-            )
+            startActivity(Intent(requireContext(), ThirdActivity::class.java))
         }
 
         // Pertemuan 4
@@ -79,36 +75,35 @@ class HomeFragment : Fragment() {
 
         // Pertemuan 5
         binding.btnToFifth.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), FifthActivity::class.java)
-            )
+            startActivity(Intent(requireContext(), FifthActivity::class.java))
         }
 
         // Pertemuan 6
         binding.btnToSixth.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), SixthActivity::class.java)
-            )
+            startActivity(Intent(requireContext(), SixthActivity::class.java))
         }
 
         // Pertemuan 9
         binding.btnPertemuan9.setOnClickListener {
-            val intent = Intent(requireContext(), NinthActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), NinthActivity::class.java))
         }
 
         // Pertemuan 10
         binding.btnPertemuan10.setOnClickListener {
-            val intent = Intent(requireContext(), TenthActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), TenthActivity::class.java))
         }
 
-        // Tombol Refresh Cat Fact
+        // Pertemuan 13
+        binding.btnPertemuan13.setOnClickListener {
+            startActivity(Intent(requireContext(), ThirteenthActivity::class.java))
+        }
+
+        // Refresh Cat Fact
         binding.btnRefresh.setOnClickListener {
             loadCatFact()
         }
 
-        // Mengambil fakta kucing saat halaman Home dibuka
+        // Memuat data saat Home dibuka
         loadCatFact()
         loadPhoto()
 
@@ -144,9 +139,9 @@ class HomeFragment : Fragment() {
         }
     }
 
-    // Fungsi mengambil fakta kucing dari API
+    // Mengambil fakta kucing dari API
     private fun loadCatFact() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 binding.tvCatFact.text = "Memuat fakta kucing..."
 
@@ -164,24 +159,27 @@ class HomeFragment : Fragment() {
             }
         }
     }
+
+    // Mengambil foto dari API
     private fun loadPhoto() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val photos = PhotoApiClient.apiService.getPhotos()
-                val adapter = PhotoAdapter(photos)
-                binding.rvGallery.adapter = adapter
 
-                /** List Tampil Vertical*/
-                //binding.rvGallery.layoutManager = LinearLayoutManager(requireContext())
-
-                /** List Tampil Horizontal */
-                //binding.rvGallery.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-
-                /** List Tampil Grid */
-                binding.rvGallery.layoutManager = GridLayoutManager(requireContext(), 2)
+                if (_binding != null) {
+                    binding.rvGallery.adapter = PhotoAdapter(photos)
+                    binding.rvGallery.layoutManager =
+                        GridLayoutManager(requireContext(), 2)
+                }
 
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Gagal memuat gambar", Toast.LENGTH_SHORT).show()
+                if (_binding != null) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Gagal memuat gambar",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }
